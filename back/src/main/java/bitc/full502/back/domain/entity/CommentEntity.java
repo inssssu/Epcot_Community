@@ -25,20 +25,14 @@ public class CommentEntity {
   private PostEntity post;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "author_id", nullable = false)
-  private UserEntity author;
+  @JoinColumn(name = "login_id", nullable = false)
+  private UserEntity login_id;
 
   @Column(name = "content", nullable = false, columnDefinition = "text")
   private String content;
 
   @Column(name = "is_deleted", nullable = false)
   private Boolean isDeleted;
-
-  @Column(name = "deleted_by")
-  private Long deletedBy;
-
-  @Column(name = "deleted_at")
-  private LocalDateTime deletedAt;
 
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
@@ -61,7 +55,5 @@ public class CommentEntity {
 
   public void softDelete(Long deletedByUserId) {
     this.isDeleted = true;
-    this.deletedBy = deletedByUserId;
-    this.deletedAt = LocalDateTime.now();
   }
 }

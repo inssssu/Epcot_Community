@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import '../../../App.css'; // 이미 만든 메인 스타일 재사용
 import Banner from '../../../components/Banner.jsx';
+import { useNavigate } from 'react-router-dom';
 
 const NOTICE_PAGE_SIZE = 5;
 const POST_PAGE_SIZE = 10;
@@ -65,6 +66,8 @@ function Pagination({ current, total, onChange }) {
 export default function BoardList() {
   const [noticePage, setNoticePage] = useState(1);
   const [postPage, setPostPage] = useState(1);
+  const navigate = useNavigate();
+
 
   // 최신 작성일 기준 내림차순 정렬
   const sortedNotices = [...dummyNotices].sort(
@@ -79,6 +82,8 @@ export default function BoardList() {
 
   const pagedNotices = paginate(sortedNotices, noticePage, NOTICE_PAGE_SIZE);
   const pagedPosts = paginate(sortedPosts, postPage, POST_PAGE_SIZE);
+
+  const goBoardWrite = () => navigate('/boardWrite');
 
   return (
     <div className="page">
@@ -135,7 +140,7 @@ export default function BoardList() {
         <section className="card board-section">
           <div className="board-section-header">
             <h1 className="board-section-title">전체 게시글</h1>
-            <button className="btn-primary board-write-btn">✏️ 새 글 작성</button>
+            <button className="btn-primary board-write-btn" onClick={goBoardWrite}>✏️ 새 글 작성</button>
           </div>
 
           <table className="board-table">

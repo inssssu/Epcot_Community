@@ -25,14 +25,11 @@ public class PostFileEntity {
   private PostEntity post;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "uploader_id", nullable = false)
-  private UserEntity uploader;
+  @JoinColumn(name = "login_id", nullable = false)
+  private UserEntity login_id;
 
-  @Column(name = "original_name", nullable = false, length = 255)
-  private String originalName;
-
-  @Column(name = "stored_name", nullable = false, length = 255)
-  private String storedName;
+  @Column(name = "file_name", nullable = false, length = 255)
+  private String fileName;
 
   @Column(name = "file_size", nullable = false)
   private Long fileSize;
@@ -46,12 +43,6 @@ public class PostFileEntity {
   @Column(name = "is_deleted", nullable = false)
   private Boolean isDeleted;
 
-  @Column(name = "deleted_by")
-  private Long deletedBy;
-
-  @Column(name = "deleted_at")
-  private LocalDateTime deletedAt;
-
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
 
@@ -64,7 +55,5 @@ public class PostFileEntity {
 
   public void softDelete(Long deletedByUserId) {
     this.isDeleted = true;
-    this.deletedBy = deletedByUserId;
-    this.deletedAt = LocalDateTime.now();
   }
 }

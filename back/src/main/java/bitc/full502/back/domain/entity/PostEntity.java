@@ -19,8 +19,8 @@ public class PostEntity {
   private Long id;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "author_id", nullable = false)
-  private UserEntity author;
+  @JoinColumn(name = "login_id", nullable = false)
+  private UserEntity login_id;
 
   @Column(name = "title", nullable = false, length = 200)
   private String title;
@@ -36,12 +36,6 @@ public class PostEntity {
 
   @Column(name = "is_deleted", nullable = false)
   private Boolean isDeleted;
-
-  @Column(name = "deleted_by")
-  private Long deletedBy;
-
-  @Column(name = "deleted_at")
-  private LocalDateTime deletedAt;
 
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
@@ -66,7 +60,5 @@ public class PostEntity {
 
   public void softDelete(Long deletedByUserId) {
     this.isDeleted = true;
-    this.deletedBy = deletedByUserId;
-    this.deletedAt = LocalDateTime.now();
   }
 }
