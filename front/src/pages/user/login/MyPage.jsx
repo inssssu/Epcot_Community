@@ -1,5 +1,6 @@
 // src/pages/user/MyPage.jsx
 import { useNavigate } from 'react-router-dom';
+import Banner from '../../../components/Banner.jsx';
 import '../../../App.css';
 
 const dummyUser = {
@@ -50,38 +51,7 @@ export default function MyPage() {
   return (
     <div className="page">
       {/* 상단 배너 */}
-      <header className="banner">
-        <div className="banner-left">
-          <div className="logo-dot" />
-          <div>
-            <div className="banner-title">EPCOT Company Community</div>
-            <div className="banner-sub">
-              파일 업로드 · 공지 · 부서 소통을 한 곳에서
-            </div>
-          </div>
-        </div>
-
-        <div className="banner-right">
-          <button className="banner-nav" onClick={goMain}>
-            메인
-          </button>
-          <button className="banner-nav" onClick={goBoardList}>
-            게시판
-          </button>
-          <button className="banner-nav" onClick={goFileBox}>
-            파일함
-          </button>
-          <button className="banner-nav active" onClick={goMyPage}>
-            마이페이지
-          </button>
-
-          <div className="avatar-chip">
-            <div className="avatar-circle" />
-            <span className="avatar-name">{dummyUser.name} 님</span>
-          </div>
-        </div>
-      </header>
-
+      <Banner />
       {/* 본문 */}
       <main className="mypage-layout">
         {/* 프로필 카드 */}
@@ -124,12 +94,6 @@ export default function MyPage() {
 
           <div className="mypage-profile-footer">
             <button className="btn-outline small">프로필 수정</button>
-            <button
-              className="btn-outline small"
-              onClick={() => navigate('/login')}
-            >
-              로그아웃
-            </button>
           </div>
         </section>
 

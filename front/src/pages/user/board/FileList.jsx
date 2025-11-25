@@ -1,7 +1,7 @@
 // src/pages/user/file/FileListPage.jsx  (폴더는 원하는 대로)
 import { useNavigate } from 'react-router-dom';
 import '../../../App.css'; // 경로는 구조에 맞게 수정
-import Banner from '../../../components/banner.jsx';
+import Banner from '../../../components/Banner.jsx';
 
 const dummyFiles = [
   {

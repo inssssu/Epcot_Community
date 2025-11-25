@@ -1,7 +1,7 @@
 // src/pages/BoardListPage.jsx
 import { useState } from 'react';
 import '../../../App.css'; // 이미 만든 메인 스타일 재사용
-import Banner from '../../../components/banner.jsx';
+import Banner from '../../../components/Banner.jsx';
 
 const NOTICE_PAGE_SIZE = 5;
 const POST_PAGE_SIZE = 10;

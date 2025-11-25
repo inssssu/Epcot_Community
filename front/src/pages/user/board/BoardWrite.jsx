@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import '../../../App.css';
-import Banner from '../../../components/banner.jsx';
+import Banner from '../../../components/Banner.jsx';
 
 export default function FileList() {
 

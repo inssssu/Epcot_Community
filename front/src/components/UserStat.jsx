@@ -1,10 +1,10 @@
-function UserStat() {
+function UserStat({ title, count }) {
   return (
     <>
       <ul className="user-stat-list">
         <li className="user-stat-item">
-          <span className="user-stat-label">아이템 제목</span>
-          <span className="user-stat-value">아이템 건 수</span>
+          <span className="user-stat-label">{title}</span>
+          <span className="user-stat-value">{count} 건</span>
         </li>
       </ul>
     </>

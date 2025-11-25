@@ -3,10 +3,16 @@ import '../../App.css';
 import Banner from '../../components/Banner.jsx';
 import QuickCard from '../../components/QuickCard.jsx';
 import UserStat from '../../components/UserStat.jsx';
+import { useNavigate } from 'react-router-dom';
 
 function Dashboard() {
+  const navigate = useNavigate();
 
   const [currentUser, setCurrentUser] = useState(null);
+  
+  const goBoardWrite = () => navigate('/boardWrite');
+  const goFileList = () => navigate('/fileList');
+  const goBoardList = () => navigate('/boardList');
 
   useEffect(() => {
     const stored = localStorage.getItem("currentUser");
@@ -47,9 +53,9 @@ function Dashboard() {
           </div>
 
           <div className="main-issue-actions">
-            <button className="btn-primary">새 공지 작성</button>
-            <button className="btn-outline">파일 업로드</button>
-            <button className="btn-outline">게시판</button>
+            <button className="btn-primary" onClick={goBoardWrite}>새 공지 작성</button>
+            <button className="btn-outline" onClick={goFileList}>파일 업로드</button>
+            <button className="btn-outline" onClick={goBoardList}>게시판</button>
           </div>
         </section>
 
@@ -64,9 +70,9 @@ function Dashboard() {
             </div>
           </div>
 
-          <UserStat />
-          <UserStat />
-          <UserStat />
+          <UserStat title="이번 주 작성 공지" count="3"/>
+          <UserStat title="업로드한 파일" count="5"/>
+          <UserStat title="읽지 않은 공지" count="2"/>
 
           <p className="user-footer-text">
             오늘 처리해야 할 공지와 파일 업로드가 있다면 아래 빠른 메뉴에서 바로 진행해 주세요.
@@ -75,10 +81,30 @@ function Dashboard() {
 
         {/* center contents card */}
         <section className="quick-grid">
-          <QuickCard />
-          <QuickCard />
-          <QuickCard />
-          <QuickCard />
+          <QuickCard 
+            icon="📁"
+            title="파일 업로드"
+            desc="회의 자료, 양식, 보고서를 한 번에 업로드합니다"
+            to="/fileList"
+          />
+          <QuickCard 
+            icon="📝"
+            title="공지글 작성"
+            desc="전사/부서 공지, 업무 안내, 일정 변경 내용을 등록합니다"
+            to="/boardWrite"
+          />
+          <QuickCard 
+            icon="💬"
+            title="부서 게시판"
+            desc="팀별 이슈 공유, 회의 안걸을 게시판에 남겨보세요"
+            to="/boardList"
+          />
+          <QuickCard 
+            icon="🔍"
+            title="문서/공지 검색"
+            desc="제목, 작성자, 태그로 과거 공지와 파일을 빠르게 검색합니다"
+            to="/search"
+          />
         </section>
 
         {/* bottom content card */}
@@ -87,7 +113,7 @@ function Dashboard() {
           <article className="card">
             <div className="bottom-card-header">
               <h2 className="bottom-card-title">최근 공지사항</h2>
-              <span className="bottom-card-link">전체 보기</span>
+              <span className="bottom-card-link" onClick={goBoardList}>전체 보기</span>
             </div>
           </article>
 
@@ -95,7 +121,7 @@ function Dashboard() {
           <aside className="card">
             <div className="bottom-card-header">
               <h2 className="bottom-card-title">최근 업로드 파일</h2>
-              <span className="bottom-card-link">파일함 이동</span>
+              <span className="bottom-card-link" onClick={goFileList}>파일함 이동</span>
             </div>
           </aside>
         </section>
