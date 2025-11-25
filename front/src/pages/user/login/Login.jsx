@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import '../../../App.css';
 import { useState } from 'react';
+import api from '../../../api/client';
 
 export default function Login() {
 
@@ -8,19 +9,56 @@ export default function Login() {
 
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
 
-    // TODO: 실제 로그인 API 호출
-    console.log('로그인 시도:', loginId, password);
+    if (!loginId || !password) {
+      setErrorMsg('아이디와 비밀번호를 입력해 주세요');
+      return;
+    }
+    
+    try {
+      setLoading(true);
 
-    // 임시: 로그인 성공했다고 가정하고 대시보드로 이동
-    navigate('/');
+      const res = await api.post('/api/auth/login', {
+        loginId,
+        password,
+      });
+
+      console.log('로그인 성공:', res.data);
+
+      localStorage.setItem(
+        'currentUser',
+        JSON.stringify({
+          id: res.data.id,
+          loginId: res.data.loginId,
+          name: res.data.name,
+          role: res.data.role,
+        })
+      );
+
+      alert(`${res.data.name}님 환영합니다`);
+      navigate('/');
+
+    } catch(err) {
+      console.error('로그인 실패 : ', err);
+
+      const message = 
+        err.response?.data?.message ||
+        err.response?.data?.error || 
+        '아이디 또는 비밀번호를 확인해 주세요';
+
+      setErrorMsg(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const goJoin = () => {
-    // TODO: 회원가입 페이지 라우트로 변경
     navigate('/join');
   };
 
@@ -68,14 +106,26 @@ export default function Login() {
             />
           </div>
 
+          {/* 에러 메세지 */}
+          {errorMsg && (
+            <p className="login-error-text">
+              {errorMsg}
+            </p>
+          )}
+
           <div className="login-actions">
-            <button type="submit" className="btn-primary login-btn-main">
-              로그인
+            <button 
+              type="submit"
+              className="btn-primary login-btn-main"
+              disabled={loading}
+            >
+              {loading ? '로그인 중' : '로그인'}
             </button>
             <button
               type="button"
               className="btn-outline login-btn-sub"
               onClick={goJoin}
+              disabled={loading}
             >
               회원가입
             </button>

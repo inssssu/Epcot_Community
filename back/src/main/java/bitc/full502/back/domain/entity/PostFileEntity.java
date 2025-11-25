@@ -40,6 +40,9 @@ public class PostFileEntity {
   @Column(name = "download_count", nullable = false)
   private Long downloadCount;
 
+  @Column(name = "file_path", nullable = false, length = 500)
+  private String filePath;
+
   @Column(name = "is_deleted", nullable = false)
   private Boolean isDeleted;
 

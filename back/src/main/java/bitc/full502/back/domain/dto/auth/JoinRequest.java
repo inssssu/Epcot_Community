@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 public class JoinRequest {
 
-  private String loginid;
+  private String loginId;
   private String password;
   private String name;
   private String phone;

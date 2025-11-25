@@ -128,6 +128,13 @@ export default function FileList() {
             />
           </div>
 
+          {/* 에러 메세지 */}
+          {errorMsg && (
+            <div style={{ color: '#e05b5b', fontSize: 12, marginTop: 6 }}>
+              {errorMsg}
+            </div>
+          )}
+
           <div className="login-actions">
             <button 
               type="submit" 

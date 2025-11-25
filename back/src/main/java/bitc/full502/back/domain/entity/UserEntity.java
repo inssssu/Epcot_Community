@@ -37,7 +37,7 @@ public class UserEntity {
   private UserRole role;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "role", nullable = false, length = 20)
+  @Column(name = "status", nullable = false, length = 20)
   private UserStatus status;
 
   @Column(name = "last_login_at")

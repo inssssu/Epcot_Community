@@ -1,8 +1,7 @@
 
 
 import '../../../App.css';
-import Banner from '../../../components/banner.jsx';
-
+import Banner from '../../../components/Banner.jsx';
 // 임시 더미 데이터
 const dummyPost = 
 // {

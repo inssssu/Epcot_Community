@@ -6,38 +6,38 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "activity_logs")
+@Table(name = "login_history")
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ActivityLogEntity {
+public class LoginHistoryEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "actor_id")
-  private UserEntity actor;
+  @Column(name = "login_id", nullable = false, length = 50)
+  private String loginId;
 
-  @Column(name = "target_type", nullable = false, length = 50)
-  private String actionType;
+  @Column(name = "status", nullable = false, length = 10)
+  private LoginStatus status;
 
-  @Column(name = "target_type", nullable = false, length = 50)
-  private String targetType;
+  @Column(name = "fail_reason", length = 50)
+  private String failReason;
 
-  @Column(name = "target_id")
-  private Long targetId;
-
-  @Column(name = "ip_address", length = 50)
+  @Column(name = "ip_address", nullable = false, length = 45)
   private String ipAddress;
 
-  @Column(name = "detail", columnDefinition = "text")
-  private String detail;
+  @Column(name = "user_agent", length = 255)
+  private String userAgent;
+
+  @Column(name = "fail_count", nullable = false)
+  private Integer failCount;
 
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;

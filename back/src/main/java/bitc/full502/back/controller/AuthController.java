@@ -34,14 +34,14 @@ public class AuthController {
     UserResponse response = authService.login(request, session);
     return ResponseEntity.ok(response);
   }
-
-  // 내 정보
-  @GetMapping("/me")
-  public ResponseEntity<UserResponse> me(HttpSession session) {
-    UserResponse response = authService.me(session);
-    return ResponseEntity.ok(response);
-  }
-
+//
+//  // 내 정보
+//  @GetMapping("/me")
+//  public ResponseEntity<UserResponse> me(HttpSession session) {
+//    UserResponse response = authService.me(session);
+//    return ResponseEntity.ok(response);
+//  }
+//
   // 로그아웃
   @PostMapping("/logout")
   public ResponseEntity<Void> logout(HttpSession session) {

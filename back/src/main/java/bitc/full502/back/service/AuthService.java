@@ -7,7 +7,9 @@ import bitc.full502.back.domain.dto.auth.LoginUser;
 import bitc.full502.back.domain.dto.auth.UserResponse;
 import bitc.full502.back.domain.entity.UserEntity;
 import bitc.full502.back.domain.entity.UserRole;
+import bitc.full502.back.domain.repository.LoginHistoryRepository;
 import bitc.full502.back.domain.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,12 +23,13 @@ public class AuthService {
   public static final String SESSION_KEY = "LOGIN_USER";
 
   private final UserRepository userRepository;
+  private final LoginHistoryRepository loginHistoryRepository;
   private final PasswordEncoderUtil passwordEncoder;
 
   public UserResponse join(JoinRequest request) {
 
     // 아이디 중복 체크
-    if (userRepository.existsByLoginId(request.getLoginid())) {
+    if (userRepository.existsByLoginId(request.getLoginId())) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "이미 사용 중인 아이디입니다."
       );
@@ -35,7 +38,7 @@ public class AuthService {
     String encodedPw = passwordEncoder.encode(request.getPassword());
 
     UserEntity user = UserEntity.builder()
-        .loginId(request.getLoginid())
+        .loginId(request.getLoginId())
         .passwordHash(encodedPw)
         .name(request.getName())
         .phone(request.getPhone())
@@ -95,4 +98,40 @@ public class AuthService {
   public void logout(HttpSession session) {
     session.invalidate();
   }
+
+  // 로그인 히스토리
+  public UserResponse login(
+      LoginRequest request,
+      HttpSession session,
+      HttpServletRequest httpRequest
+  ) {
+
+//    String loginId
+    return null;
+  }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

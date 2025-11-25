@@ -115,6 +115,42 @@ a {
   font-weight: 600;
 }
 
+.banner-logout-btn {
+  margin-left: 4px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #bec0c5;
+  background-color: transparent;
+  color: #54565c;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* hover 시 살짝 강조 */
+.banner-logout-btn:hover {
+  background-color: #4f93ff;          /* 주황 톤 */
+  border-color: #8cc7ff;
+  color: #111827;
+}
+
+.banner-login-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 250, 252, 0.8);
+  background-color: #8cc7ff;
+  color: #f9fafb;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.banner-login-btn:hover {
+  background-color: #8cc7ff;
+  border-color: #8cc7ff;
+  color: #111827;
+}
+
 /* 메인 레이아웃 */
 .main-layout {
   display: grid;
