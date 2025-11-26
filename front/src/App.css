@@ -500,6 +500,15 @@ a {
   padding: 18px 0;
 }
 
+.board-row-clickable {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.board-row-clickable:hover {
+  background-color: rgba(36, 107, 255, 0.03);
+}
+
 /* 페이지네이션 */
 .pagination {
   margin-top: 14px;

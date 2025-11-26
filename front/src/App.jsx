@@ -7,15 +7,15 @@ import BoardDetail from './pages/user/board/BoardDetail';
 import BoardWrite from './pages/user/board/BoardWrite';
 import Login from './pages/user/login/Login';
 import Join from './pages/user/login/Join';
-import MyPage from './pages/user/login/Mypage';
+import MyPage from './pages/user/login/MyPage';
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
-      <Route path="/boardList" element={<BoardList />} />
-      <Route path="/fileList" element={<FileList />} />
-      <Route path="/board/:id" element={<BoardDetail />} />
+      <Route path="/board/list" element={<BoardList />} />
+      <Route path="/file/list" element={<FileList />} />
+      <Route path="/board/detail/:id" element={<BoardDetail />} />
       <Route path="/boardWrite" element={<BoardWrite />} />
 
       <Route path="/login" element={<Login />} />

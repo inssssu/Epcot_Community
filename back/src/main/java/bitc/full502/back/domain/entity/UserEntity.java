@@ -1,16 +1,14 @@
 package bitc.full502.back.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -40,9 +38,6 @@ public class UserEntity {
   @Column(name = "status", nullable = false, length = 20)
   private UserStatus status;
 
-  @Column(name = "last_login_at")
-  private LocalDateTime lastLoginAt;
-
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
 
@@ -66,9 +61,5 @@ public class UserEntity {
   @PreUpdate
   protected void onUpdate() {
     updatedAt = LocalDateTime.now();
-  }
-
-  public void updateLastLoginAt() {
-    this.lastLoginAt = LocalDateTime.now();
   }
 }

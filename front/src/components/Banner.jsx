@@ -9,8 +9,8 @@ function Header({ currentUser: propUser}) {
   const [currentUser, setCurrentUser] = useState(propUser ?? null);
   
   const goMain = () => navigate('/');
-  const goBoardList = () => navigate('/boardList');
-  const goFileList = () => navigate('/fileList');
+  const goBoardList = () => navigate('/board/list');
+  const goFileList = () => navigate('/file/list');
   const goMyPage = () => navigate('/myPage');
   const goLogin = () => navigate('/login');
   

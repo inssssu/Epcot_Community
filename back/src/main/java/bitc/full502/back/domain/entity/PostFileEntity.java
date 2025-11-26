@@ -1,16 +1,14 @@
 package bitc.full502.back.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "post_files")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,7 +24,7 @@ public class PostFileEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "login_id", nullable = false)
-  private UserEntity login_id;
+  private UserEntity uploader;
 
   @Column(name = "file_name", nullable = false, length = 255)
   private String fileName;

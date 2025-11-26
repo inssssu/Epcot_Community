@@ -27,7 +27,6 @@ public class UserResponse {
         .phone(user.getPhone())
         .role(user.getRole())
         .createdAt(user.getCreatedAt())
-        .lastLoginAt(user.getLastLoginAt())
         .build();
   }
 }

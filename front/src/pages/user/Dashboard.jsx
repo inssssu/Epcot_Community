@@ -31,8 +31,6 @@ function Dashboard() {
     }
   }, []);
 
-  console.log(currentUser);
-
   return (
     <div className="page">
       {/* 상단 배너 */}

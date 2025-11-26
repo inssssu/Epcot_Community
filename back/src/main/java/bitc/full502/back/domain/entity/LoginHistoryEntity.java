@@ -1,10 +1,7 @@
 package bitc.full502.back.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -12,6 +9,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "login_history")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

@@ -63,8 +63,6 @@ public class AuthService {
       );
     }
 
-    // 마지막 로그인 시간 업데이트
-    user.updateLastLoginAt();
     userRepository.save(user);
 
     // 세션에 로그인 정보 저장

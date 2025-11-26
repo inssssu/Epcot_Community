@@ -2,6 +2,7 @@ import { useState } from 'react';
 import '../../../App.css';
 import Banner from '../../../components/Banner.jsx';
 import { useNavigate } from 'react-router-dom';
+import api from '../../../api/client.js';
 
 export default function FileList() {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function FileList() {
         formData.append('file', file);
       }
 
-      const res = await api.post('/api/board', formData, {
+      const res = await api.post('/api/board/write', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         }

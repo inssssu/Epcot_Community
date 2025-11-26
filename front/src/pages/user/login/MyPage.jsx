@@ -45,7 +45,7 @@ export default function MyPage() {
   const goMyPage = () => navigate('/mypage');
 
   const handleBoardClick = (id) => {
-    navigate(`/board/${id}`);
+    navigate(`/boardDetail/${id}`);
   };
 
   return (

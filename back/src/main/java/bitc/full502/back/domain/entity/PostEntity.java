@@ -1,14 +1,14 @@
 package bitc.full502.back.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "posts")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -20,7 +20,7 @@ public class PostEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "login_id", nullable = false)
-  private UserEntity login_id;
+  private UserEntity user;
 
   @Column(name = "title", nullable = false, length = 200)
   private String title;

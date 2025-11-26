@@ -1,16 +1,14 @@
 package bitc.full502.back.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "comments")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -26,7 +24,7 @@ public class CommentEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "login_id", nullable = false)
-  private UserEntity login_id;
+  private UserEntity loginId;
 
   @Column(name = "content", nullable = false, columnDefinition = "text")
   private String content;
