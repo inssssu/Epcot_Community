@@ -9,13 +9,35 @@ export default function FileList() {
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [fileName, setFileName] = useState('');
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
 
   const handleFileChange = (e) => {
-    const selected = e.target.files?.[0] || null;
-    setFile(selected);
-    setFileName(selected ? selected.name : '');
+    const selectedFiles = Array.from(e.target.files || []);
+    if (selectedFiles.length === 0) return;
+
+    setFiles((prev) => {
+      const existingKeys = new Set(
+        prev.map(f => `${f.name}_${f.size}_${f.lastModified}`)
+      );
+
+      const next = [...prev];
+
+      selectedFiles.forEach(file => {
+        const key = `${file.name}_${file.size}_${file.lastModified}`;
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          next.push(file);
+        }
+      });
+
+      return next;
+    })
+
+    e.target.value = '';
+  };
+
+  const handleRemoveFile = (index) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e) => {
@@ -31,9 +53,9 @@ export default function FileList() {
       formData.append('title', title);
       formData.append('content', content);
 
-      if (file) {
-        formData.append('file', file);
-      }
+      files.forEach((file) => {
+        formData.append('files', file);
+      })
 
       const res = await api.post('/api/board/write', formData, {
         headers: {
@@ -43,7 +65,7 @@ export default function FileList() {
 
       console.log('게시글 + 파일 업로드 성공 : ', res.data);
       alert('게시글이 등록되었습니다');
-      navigate('/boardList');
+      navigate('/board/list');
     } catch (e) {
       console.error('게시글 + 파일 업로드 실패 : ', e);
       alert('게시글 등록 중 오류가 발생했습니다.');
@@ -88,8 +110,29 @@ export default function FileList() {
               <div className="file-upload-box">
                 <div className="file-upload-info">
                   <span className="file-upload-label">첨부 파일</span>
-                  <span className="file-upload-name">
-                    {fileName || '선택된 파일이 없습니다.'}
+
+                  <span className="file-upload-selected">
+                    {files.length === 0 ? (
+                      <span className='file-upload-placeholder'>
+                        선택된 파일이 없습니다
+                      </span>
+                    ) : (
+                      files.map((f, idx) => (
+                        <div className='file-chip' key={idx}>
+                          <span className='file-chip-icon'>@</span>
+                          <span className='file-chip-name' title={f.name}>
+                            {f.name}
+                          </span>
+                          <button
+                            type='button'
+                            className='file-chip-remove'
+                            onClick={() => handleRemoveFile(idx)}
+                          >
+                            x
+                          </button>
+                        </div>
+                      ))
+                    )}
                   </span>
                 </div>
 
@@ -98,6 +141,7 @@ export default function FileList() {
                   <input
                     type="file"
                     className="file-input-hidden"
+                    multiple
                     onChange={handleFileChange}
                   />
                 </label>

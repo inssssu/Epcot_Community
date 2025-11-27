@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/board")
 @RequiredArgsConstructor
@@ -38,7 +40,7 @@ public class PostApiController {
   public ResponseEntity<PostWriteResponse> writePost(
       @RequestParam("title") String title,
       @RequestParam(value = "content", required = false) String content,
-      @RequestParam(value = "file", required = false) MultipartFile file,
+      @RequestParam(value = "files", required = false) List<MultipartFile> files,
       HttpSession session
   ) throws Exception {
 
@@ -56,13 +58,13 @@ public class PostApiController {
         loginUser.getId(),
         title,
         content,
-        file
+        files
     );
 
     PostWriteResponse response = new PostWriteResponse(
         post.getId(),
         post.getTitle(),
-        file != null && !file.isEmpty()
+        files != null && !files.isEmpty()
     );
 
     return ResponseEntity.ok(response);

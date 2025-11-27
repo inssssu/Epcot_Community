@@ -4,11 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -22,6 +25,15 @@ public class FileStorageService {
 
   @Value("${app.upload.root-dir}")
   private String uploadRootDir;
+
+  @Getter
+  @AllArgsConstructor
+  public static class StoredFileInfo {
+
+    private String fileName;
+    private String filePath;
+    private long fileSize;
+  }
 
   public StoredFileInfo store(MultipartFile file) throws IOException {
     if (file == null || file.isEmpty()) {
@@ -61,12 +73,20 @@ public class FileStorageService {
     );
   }
 
-  @Getter
-  @AllArgsConstructor
-  public static class StoredFileInfo {
-    private final String fileName;
-    private final String filePath;
-    private final long fileSize;
+  public Resource loadAsResource(String relativePath) throws MalformedURLException {
+
+    if (relativePath == null || relativePath.isEmpty()) {
+      throw new MalformedURLException("파일 경로가 비어 있습니다");
+    }
+
+    Path filePath = Paths.get(uploadRootDir).resolve(relativePath).normalize();
+    Resource resource = new UrlResource(filePath.toUri());
+
+    if (!resource.exists() || !resource.isReadable()) {
+      throw new MalformedURLException("파일을 읽을 수 없습니다 : " + relativePath);
+    }
+
+    return resource;
   }
 }
 

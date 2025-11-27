@@ -1,12 +1,17 @@
 package bitc.full502.back.domain.dto.post;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
+@NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class PostDetailResponse {
 
   private Long id;
@@ -20,4 +25,7 @@ public class PostDetailResponse {
 
   private LocalDateTime createdAt;
   private LocalDateTime updatedAt;
+
+  private List<PostFileItemResponse> files;
+
 }

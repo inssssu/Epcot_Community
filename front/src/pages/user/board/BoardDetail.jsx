@@ -1,6 +1,6 @@
 
 
-import { useNavigate, useParams } from 'react-router-dom';
+import { data, useNavigate, useParams } from 'react-router-dom';
 import '../../../App.css';
 import Banner from '../../../components/Banner.jsx';
 import { useEffect, useState } from 'react';
@@ -12,6 +12,13 @@ function formatDateTime(value) {
   const s = value.toString();
   return s.replace('T', ' ').slice(0, 16);
 };
+
+function formatFileSize(size) {
+  if (!size && size !== 0) return '';
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function BoardDetail() {
 
@@ -28,8 +35,9 @@ export default function BoardDetail() {
         setLoading(true);
         setError(null);
 
-        const res = await api.get(`/api/board/${postId}`);
+        const res = await api.get(`/api/board/detail/${postId}`);
         setPost(res.data);
+        console.log(res.data);
       } catch (e) {
         console.error('게시글 상세 조회 실패 : ', e);
         setError('게시글을 불러오는 중 오류가 발생했습니다.');
@@ -41,7 +49,27 @@ export default function BoardDetail() {
     fetchDetail();
   }, [postId]);
 
-  const goBack = () => navigate('board/list');
+  const goBack = () => navigate('/board/list');
+
+  // 수정 버튼
+  const handleEdit = () => {
+    navigate(`/board/edit/${postId}`);
+  }
+
+  // 삭제 버튼
+  const handleDelete = async () => {
+    const ok = window.confirm('이 게시글을 삭제하시겠습니까?');
+    if (!ok) return;
+
+    try {
+      await api.delete(`/api/board/${postId}`);
+      alert('게시글이 삭제되었습니다');
+      navigate('/board/list');
+    } catch (e) {
+      console.error('게시글 삭제 실패 : ', e);
+      alert('게시글 삭제 중 오류가 발생했습니다');
+    }
+  };
 
   if (loading) {
     return (
@@ -96,11 +124,63 @@ export default function BoardDetail() {
             </div>
           </header>
 
+          {/* 본문 내용 */}
           <div className='board-detail-content'>
+            {post.content && post.content.split('\n').map((line, idx) => (
+              <p key={idx}>{line}</p>
+            ))}
+          </div>
+
+          {/* 첨부파일 여러 개 */}
+          {post.files && post.files.length > 0 && (
+            <div className='board-detail-attachments'>
+              <span className='file-label'>첨부파일</span>
+              <ul className='file-list'>
+                {post.files.map(file => (
+                  <li key={file.fileId}>
+                    <a 
+                      className='file-download-link'  
+                      href={`http://localhost:8080/api/board/file/${file.fileId}`}
+                    >
+                      {file.fileName}
+                      {file.fileSize != null && (
+                        <span className='file-size'>
+                          {''}({formatFileSize(file.fileSize)})
+                        </span>
+                      )}
+                    </a>
+                    {/* {file.downloadCount != null && (
+                      <span className='file-download-count'>
+                        {' '} · 다운로드 {file.downloadCount}회
+                      </span>
+                    )} */}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className='board-detail-actions'>
             <button className='btn-outline small' onClick={goBack}>
               목록으로
             </button>
-            {/* 수정 삭제 버튼위치 */}
+            
+            <div className='board-detail-actions-right'>
+              <button
+                type='button'
+                className='btn-outline small btn-edit'
+                onClick={handleEdit}
+              >
+                수정
+              </button>
+              <button
+                type='button'
+                className='btn-danger small'
+                onClick={handleDelete}
+              >  
+                삭제
+              </button>
+            </div>
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 package bitc.full502.back.service;
 
 import bitc.full502.back.domain.dto.post.PostDetailResponse;
+import bitc.full502.back.domain.dto.post.PostFileItemResponse;
 import bitc.full502.back.domain.dto.post.PostListResponse;
 import bitc.full502.back.domain.dto.post.PostSummaryResponse;
 import bitc.full502.back.domain.entity.PostEntity;
@@ -34,7 +35,7 @@ public class PostService {
       Long userId,
       String title,
       String content,
-      MultipartFile file
+      List<MultipartFile> files
   ) throws Exception {
     UserEntity user = userRepository.findById(userId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "작성자 정보를 찾을 수 없습니다."));
@@ -54,21 +55,27 @@ public class PostService {
     post = postRepository.save(post);
 
     // 파일이 있으면 파일저장 + PostFileEntity 생성
-    if (file != null && !file.isEmpty()) {
-      FileStorageService.StoredFileInfo info = fileStorageService.store(file);
+    if (files != null && !files.isEmpty()) {
+      for (MultipartFile file : files) {
+        if (file == null || file.isEmpty()) {
+          continue;
+        }
 
-      PostFileEntity postFile = PostFileEntity.builder()
-          .post(post)
-          .uploader(user)                     // FK : login_id
-          .fileName(info.getFileName())
-          .fileSize(info.getFileSize())
-          .downloadCount(0L)
-          .filePath(info.getFilePath())
-          .isDeleted(false)
-          .createdAt(LocalDateTime.now())
-          .build();
+        FileStorageService.StoredFileInfo info = fileStorageService.store(file);
 
-      postFileRepository.save(postFile);
+        PostFileEntity postFile = PostFileEntity.builder()
+            .post(post)
+            .uploader(user)                     // FK : login_id
+            .fileName(info.getFileName())
+            .fileSize(info.getFileSize())
+            .downloadCount(0L)
+            .filePath(info.getFilePath())
+            .isDeleted(false)
+            .createdAt(LocalDateTime.now())
+            .build();
+
+        postFileRepository.save(postFile);
+      }
     }
 
     return post;
@@ -98,6 +105,19 @@ public class PostService {
 
     UserEntity user = post.getUser();
 
+    // 첨부파일 전체 조회
+    List<PostFileEntity> files = postFileRepository
+        .findByPostIdAndIsDeletedFalse(post.getId());
+
+    List<PostFileItemResponse> fileDtos = files.stream()
+        .map(f -> new PostFileItemResponse(
+            f.getId(),
+            f.getFileName(),
+            f.getFileSize(),
+            f.getDownloadCount()
+        ))
+        .toList();
+
     return new PostDetailResponse(
         post.getId(),
         post.getTitle(),
@@ -107,7 +127,8 @@ public class PostService {
         post.getViewCount(),
         post.getCommentCount(),
         post.getCreatedAt(),
-        post.getUpdatedAt()
+        post.getUpdatedAt(),
+        fileDtos
     );
   }
 }

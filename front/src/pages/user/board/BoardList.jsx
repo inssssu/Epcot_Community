@@ -96,7 +96,7 @@ export default function BoardList() {
   const pagedNotices = paginate(sortedNotices, noticePage, NOTICE_PAGE_SIZE);
   const pagedPosts = paginate(sortedPosts, postPage, POST_PAGE_SIZE);
 
-  const goBoardWrite = () => navigate('/boardWrite');
+  const goBoardWrite = () => navigate('/board/write');
   const goPostDetail = (postId) => {
     navigate(`/board/detail/${postId}`);
   }

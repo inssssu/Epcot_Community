@@ -702,6 +702,47 @@ a {
   margin-top: 6px;
 }
 
+.board-detail-attachments {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.file-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file-list li + li {
+  margin-top: 4px;
+}
+
+.file-download-link {
+  font-size: 14px;
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.file-download-link:hover {
+  color: #1d4ed8;
+}
+
+.file-size {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+
 .board-detail-actions {
   margin-top: 10px;
   display: flex;
@@ -712,6 +753,50 @@ a {
 .board-detail-actions-right {
   display: flex;
   gap: 8px;
+}
+
+/* 상세 하단 버튼 레이아웃 */
+.board-detail-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 오른쪽 버튼 묶음 */
+.board-detail-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* 기존 버튼 스타일에 맞추는 가벼운 수정용 */
+.btn-edit {
+  border-color: rgba(37, 99, 235, 0.4);
+  color: #2563eb;
+}
+
+/* 삭제 버튼 (위험 액션용) */
+.btn-danger {
+  border-radius: 999px;
+  padding: 6px 14px;
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  background: rgba(248, 113, 113, 0.06);
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.btn-danger.small {
+  font-size: 12px;
+  padding: 5px 12px;
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.9);
+  transform: translateY(-1px);
 }
 
 /* 버튼 변형 */
@@ -940,6 +1025,62 @@ a {
 .file-help-text {
   font-size: 11px;
   color: var(--text-muted);
+}
+
+/* 파일 칩 영역 전체 */
+.file-upload-selected {
+  min-height: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 파일이 없을 때 안내 문구 */
+.file-upload-placeholder {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* 각각의 파일 칩 */
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.08); /* 라이트 블루 배경 */
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  font-size: 12px;
+  color: #1f2933;
+}
+
+/* 클립 아이콘 */
+.file-chip-icon {
+  font-size: 13px;
+}
+
+/* 파일 이름 – 너무 길면 말줄임 */
+.file-chip-name {
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* X 버튼 */
+.file-chip-remove {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0;
+  line-height: 1;
+}
+
+.file-chip-remove:hover {
+  color: #ef4444;
 }
 
 /* 작성/취소 버튼 영역 */

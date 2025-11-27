@@ -15,8 +15,9 @@ function App() {
       <Route path="/" element={<Dashboard />} />
       <Route path="/board/list" element={<BoardList />} />
       <Route path="/file/list" element={<FileList />} />
-      <Route path="/board/detail/:id" element={<BoardDetail />} />
-      <Route path="/boardWrite" element={<BoardWrite />} />
+      <Route path="/board/detail/:postId" element={<BoardDetail />} />
+      <Route path="/board/write" element={<BoardWrite />} />
+      <Route path="/board/edit/:postId" element={<BoardWrite />} />
 
       <Route path="/login" element={<Login />} />
       <Route path="/join" element={<Join />} />
