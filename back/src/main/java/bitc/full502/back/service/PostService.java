@@ -131,6 +131,101 @@ public class PostService {
         fileDtos
     );
   }
+
+  // 게시글 수정
+  @Transactional
+  public PostEntity updatePostWithFiles(
+      Long postId,
+      Long userId,
+      String title,
+      String content,
+      List<MultipartFile> newFiles,
+      List<Long> deleteFileIds
+  ) throws Exception {
+
+    PostEntity post = postRepository.findById(postId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다"));
+
+    if (Boolean.TRUE.equals(post.getIsDeleted())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "삭제된 게시글입니다");
+    }
+
+    // 본인 글 검증
+    if (!post.getUser().getId().equals(userId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 작성한 게시글만 수정할 수 있습니다");
+    }
+
+    // 내용 수정
+    post.setTitle(title);
+    post.setContent(content);
+    post.setUpdatedAt(LocalDateTime.now());
+
+    // 기존 첨부파일 삭제 처리
+    if (deleteFileIds != null && !deleteFileIds.isEmpty()) {
+      List<PostFileEntity> toDelete = postFileRepository
+          .findByIdInAndPostIdAndIsDeletedFalse(deleteFileIds, postId);
+
+      for (PostFileEntity f : toDelete) {
+        f.setIsDeleted(true);
+      }
+    }
+
+    // 새로 업로드된 파일이 있으면 추가 저장
+    if (newFiles != null && !newFiles.isEmpty()) {
+      UserEntity user = post.getUser();
+
+      for (MultipartFile file : newFiles) {
+        if (file == null || file.isEmpty()) {
+          continue;
+        }
+
+        FileStorageService.StoredFileInfo info = fileStorageService.store(file);
+
+        PostFileEntity postFile = PostFileEntity.builder()
+            .post(post)
+            .uploader(user)
+            .fileName(info.getFileName())
+            .fileSize(info.getFileSize())
+            .downloadCount(0L)
+            .filePath(info.getFilePath())
+            .isDeleted(false)
+            .createdAt(LocalDateTime.now())
+            .build();
+
+        postFileRepository.save(postFile);
+      }
+    }
+
+    return post;
+  }
+
+  // 게시글 삭제
+  @Transactional
+  public void deletePost(Long postId, Long userId) {
+
+    PostEntity post = postRepository.findById(postId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다"));
+
+    if (Boolean.TRUE.equals(post.getIsDeleted())) {
+      return;
+    }
+
+    // 본인 글 검증
+    if (!post.getUser().getId().equals(userId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 작성한 게시글만 삭제할 수 있습니다");
+    }
+
+    // 게시글 논리 삭제
+    post.setIsDeleted(true);
+    post.setUpdatedAt(LocalDateTime.now());
+
+    // 첨부파일도 같이 논리 삭제
+    List<PostFileEntity> files = postFileRepository.findByPostIdAndIsDeletedFalse(post.getId());
+    for (PostFileEntity f : files) {
+      f.setIsDeleted(true);
+    }
+
+  }
 }
 
 

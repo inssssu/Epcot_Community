@@ -82,7 +82,7 @@ export default function BoardDetail() {
         </main>
       </div>
     );
-  }
+  };
 
   if (error || !post) {
     return (
@@ -98,7 +98,7 @@ export default function BoardDetail() {
         </main>
       </div>
     )
-  }
+  };
 
   return (
     <div className='page'>

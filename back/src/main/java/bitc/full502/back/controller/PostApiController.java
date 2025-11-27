@@ -10,6 +10,7 @@ import bitc.full502.back.service.PostService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -75,6 +76,58 @@ public class PostApiController {
   public ResponseEntity<PostDetailResponse> getPostDetail(@PathVariable Long postId) {
     PostDetailResponse dto = postService.getPostDetailAndIncreaseViewCount(postId);
     return ResponseEntity.ok(dto);
+  }
+
+  // 게시글 수정
+  @PutMapping(
+      value = "/{postId}",
+      consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+  )
+  public ResponseEntity<Void> updatePost(
+      @PathVariable Long postId,
+      @RequestParam("title") String title,
+      @RequestParam(value = "content", required = false) String content,
+      @RequestParam(value = "files", required = false) List<MultipartFile> files,
+      @RequestParam(value = "deleteFileIds", required = false) List<Long> deleteFileIds,
+      HttpSession session
+  ) throws Exception {
+
+    LoginUser loginUser = (LoginUser) session.getAttribute(AuthService.SESSION_KEY);
+    if (loginUser == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다");
+    }
+
+    if (title == null || title.trim().isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "제목은 필수입니다");
+    }
+
+    postService.updatePostWithFiles(
+        postId,
+        loginUser.getId(),
+        title.trim(),
+        content,
+        files,
+        deleteFileIds
+    );
+
+    return ResponseEntity.ok().build();
+  }
+
+  // 게시글 삭제
+  @DeleteMapping("/{postId}")
+  public ResponseEntity<Void> deletePost(
+      @PathVariable Long postId,
+      HttpSession session
+  ) {
+
+    LoginUser loginUser = (LoginUser) session.getAttribute(AuthService.SESSION_KEY);
+    if (loginUser == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다");
+    }
+
+    postService.deletePost(postId, loginUser.getId());
+
+    return ResponseEntity.noContent().build();
   }
 }
 

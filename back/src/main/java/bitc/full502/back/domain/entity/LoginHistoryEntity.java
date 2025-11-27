@@ -22,6 +22,7 @@ public class LoginHistoryEntity {
   @Column(name = "login_id", nullable = false, length = 50)
   private String loginId;
 
+  @Enumerated(EnumType.STRING)
   @Column(name = "status", nullable = false, length = 10)
   private LoginStatus status;
 

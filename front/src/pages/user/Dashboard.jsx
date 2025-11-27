@@ -10,9 +10,9 @@ function Dashboard() {
 
   const [currentUser, setCurrentUser] = useState(null);
   
-  const goBoardWrite = () => navigate('/boardWrite');
-  const goFileList = () => navigate('/fileList');
-  const goBoardList = () => navigate('/boardList');
+  const goBoardWrite = () => navigate('/board/write');
+  const goFileList = () => navigate('/file/list');
+  const goBoardList = () => navigate('/board/list');
 
   useEffect(() => {
     const stored = localStorage.getItem("currentUser");
@@ -85,19 +85,19 @@ function Dashboard() {
             icon="📁"
             title="파일 업로드"
             desc="회의 자료, 양식, 보고서를 한 번에 업로드합니다"
-            to="/fileList"
+            to="/file/list"
           />
           <QuickCard 
             icon="📝"
             title="공지글 작성"
             desc="전사/부서 공지, 업무 안내, 일정 변경 내용을 등록합니다"
-            to="/boardWrite"
+            to="/board/write"
           />
           <QuickCard 
             icon="💬"
             title="부서 게시판"
             desc="팀별 이슈 공유, 회의 안걸을 게시판에 남겨보세요"
-            to="/boardList"
+            to="/board/list"
           />
           <QuickCard 
             icon="🔍"

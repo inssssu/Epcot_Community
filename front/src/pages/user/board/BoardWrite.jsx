@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '../../../App.css';
 import Banner from '../../../components/Banner.jsx';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../../api/client.js';
 
-export default function FileList() {
+export default function BoardWrite() {
   const navigate = useNavigate();
+  const { postId } = useParams();
+  const isEdit = !!postId;
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+
   const [files, setFiles] = useState([]);
+  const [existingFiles, setExistingFiles] = useState([]);
+  const [deletedFileIds, setDeledtedFileIds] = useState([]);
 
   const handleFileChange = (e) => {
     const selectedFiles = Array.from(e.target.files || []);
@@ -36,8 +41,14 @@ export default function FileList() {
     e.target.value = '';
   };
 
-  const handleRemoveFile = (index) => {
+  const handleRemoveNewFile = (index) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // 기존 첨부파일 삭제. ID 를 deletedFileIds 에 기록
+  const handleRemoveExistingFile = (fileId) => {
+    setExistingFiles((prev) => prev.filter((f) => f.fileId !== fileId));
+    setDeledtedFileIds((prev) => prev.includes(fileId) ? prev : [...prev, fileId]);
   };
 
   const handleSubmit = async (e) => {
@@ -53,24 +64,59 @@ export default function FileList() {
       formData.append('title', title);
       formData.append('content', content);
 
+      // 새로 추가할 파일들
       files.forEach((file) => {
         formData.append('files', file);
       })
-
-      const res = await api.post('/api/board/write', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        }
+      
+      // 삭제할 기존 파일 ID들
+      deletedFileIds.forEach((id) => {
+        formData.append('deleteFileIds', id);
       });
 
-      console.log('게시글 + 파일 업로드 성공 : ', res.data);
-      alert('게시글이 등록되었습니다');
+      if (isEdit) {
+        // 수정 요청
+        await api.put(`/api/board/${postId}`, formData, {
+          headers: { 'Comtent-Type': 'multipart/form-data'},
+        });
+        alert('게시글이 수정되었습니다');
+
+      } else {
+        // 신규 작성
+        await api.post('/api/board/write', formData, {
+          headers: { 'Content-Type': 'multipart/form-data'},
+        });
+
+        alert('게시글이 등록되었습니다');
+      }
       navigate('/board/list');
+
     } catch (e) {
-      console.error('게시글 + 파일 업로드 실패 : ', e);
-      alert('게시글 등록 중 오류가 발생했습니다.');
+      console.error(isEdit ? '게시글 수정 실패 : ' : '게시글 등록 실패 : ', e);
+      alert(isEdit ? '게시글 수정 중 오류가 발생했습니다' : '게시글 등록 중 오류가 발생했습니다');
     }
   };
+
+  // 수정 모드일 때 기존 글 내용 가져오기
+  useEffect(() => {
+    if (!isEdit) return;
+
+    const fetchPost = async () => {
+      try {
+        const res = await api.get(`/api/board/detail/${postId}`);
+        const data = res.data;
+        setTitle(data.title || '');
+        setContent(data.content || '');
+        setExistingFiles(data.files || []);
+      } catch (e) {
+        console.error('수정용 게시글 조회 실패 : ', e);
+        alert('게시글 정보를 불러오지 못했습니다');
+        navigate('/board/list');
+      }
+    }
+    fetchPost();
+
+  }, [isEdit, postId, navigate]);
 
   return (
     <div className="page">
@@ -111,29 +157,61 @@ export default function FileList() {
                 <div className="file-upload-info">
                   <span className="file-upload-label">첨부 파일</span>
 
-                  <span className="file-upload-selected">
-                    {files.length === 0 ? (
-                      <span className='file-upload-placeholder'>
-                        선택된 파일이 없습니다
-                      </span>
-                    ) : (
-                      files.map((f, idx) => (
-                        <div className='file-chip' key={idx}>
-                          <span className='file-chip-icon'>@</span>
-                          <span className='file-chip-name' title={f.name}>
-                            {f.name}
-                          </span>
-                          <button
-                            type='button'
-                            className='file-chip-remove'
-                            onClick={() => handleRemoveFile(idx)}
-                          >
-                            x
-                          </button>
-                        </div>
-                      ))
+                  <div className='file-upload-selected'>
+                    {/* 기존 첨부파일 목록 */}
+                    {existingFiles.length > 0 && (
+                      <div className='file-existing-group'>
+                        {existingFiles.map((f) => (
+                          <div className='file-chip existing' key={f.fileId}>
+                            <span className='file-chip-icon'>@</span>
+                            <span
+                              className='file-chip-name'
+                              title={f.fileName}
+                            >
+                              {f.fileName}
+                            </span>
+                            <button
+                              type='button'
+                              className='file-chip-remove'
+                              onClick={() => handleRemoveExistingFile(f.fileId)}
+                            >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     )}
-                  </span>
+
+                    {/* 새로 추가할 파일 */}
+                    {files.length > 0 && (
+                      <div className='file-new-group'>
+                        {files.map((f, idx) => (
+                          <div className='file-chip' key={idx}>
+                            <span className='file-chip-icon'>@</span>
+                            <span
+                              className='file-chip-name'
+                              title={f.name}
+                            >
+                              {f.name}
+                            </span>
+                            <button 
+                              type='button'
+                              className='file-chip-remove'
+                              onClick={() => handleRemoveNewFile(idx)}
+                            >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {existingFiles.length === 0 && files.length === 0 && (
+                      <span className='file-upload-placeholder'>
+                        선택된 파일이 없습니다.
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <label className="file-upload-button">
@@ -156,12 +234,12 @@ export default function FileList() {
               <button
                 type="button"
                 className="btn-outline small"
-                onClick={() => navigate(-1)}
+                onClick={() => navigate('/board/list')}
               >
                 취소
               </button>
               <button type="submit" className="btn-primary">
-                작성 완료
+                {isEdit ? '수정 완료' : '작성 완료'}
               </button>
             </div>
           </form>
