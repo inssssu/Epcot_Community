@@ -112,6 +112,7 @@ export default function BoardList() {
         const data = res.data || {};
         setNotices(data.notices || []);
         setPosts(data.posts || []);
+        console.log(res.data);
       } catch (e) {
         console.error('게시글 목록 조회 실패 : ', e);
         setError('게시글 목록을 불러오는 중 오류가 발생했습니다');
@@ -160,7 +161,7 @@ export default function BoardList() {
                     </td>
                     <td>{notice.author}</td>
                     <td>{formatDate(notice.createdAt)}</td>
-                    <td style={{ textAlign: 'right' }}>{notice.views}</td>
+                    <td style={{ textAlign: 'center' }}>{notice.views}</td>
                   </tr>
                 ))
               )}
@@ -187,8 +188,8 @@ export default function BoardList() {
                 <th style={{ width: '8%' }}>번호</th>
                 <th style={{ width: '52%' }}>제목</th>
                 <th style={{ width: '15%' }}>작성자</th>
-                <th style={{ width: '15%' }}>작성일</th>
-                <th style={{ width: '10%', textAlign: 'right' }}>조회수</th>
+                <th style={{ width: '15%', textAlign: 'center' }}>작성일</th>
+                <th style={{ width: '10%', textAlign: 'center' }}>조회수</th>
               </tr>
             </thead>
             <tbody>
@@ -215,8 +216,8 @@ export default function BoardList() {
                         <span className='board-title-text'>{post.title}</span>
                       </td>
                       <td>{post.author}</td>
-                      <td>{formatDate(post.createdAt)}</td>
-                      <td style={{ textAlign: 'right' }}>{post.views}</td>
+                      <td style={{ textAlign: 'center' }}>{formatDate(post.createdAt)}</td>
+                      <td style={{ textAlign: 'center' }}>{post.views}</td>
                     </tr>
                   );
                 })

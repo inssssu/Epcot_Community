@@ -1,4 +1,4 @@
-package bitc.full502.back.domain.dto.post;
+package bitc.full502.back.domain.dto.file;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,5 +9,5 @@ import java.util.List;
 @AllArgsConstructor
 public class FileListResponse {
 
-  
+  private List<FileRowResponse> fileList;
 }

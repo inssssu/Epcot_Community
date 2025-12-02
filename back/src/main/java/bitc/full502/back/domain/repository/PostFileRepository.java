@@ -14,4 +14,5 @@ public interface PostFileRepository extends JpaRepository<PostFileEntity, Long> 
 
   Optional<PostFileEntity> findByIdAndIsDeletedFalse(Long id);
 
+  List<PostFileEntity> findByIsDeletedFalseOrderByCreatedAtDesc();
 }

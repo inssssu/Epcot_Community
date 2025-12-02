@@ -79,11 +79,7 @@ public class PostApiController {
 
     PostDetailResponse dto = postService.getPostDetailAndIncreaseViewCount(postId);
 
-    if (loginUser != null && loginUser.getLoginId().equals(dto.getLoginId())) {
-      dto.setOwner(true);
-    } else {
-      dto.setOwner(false);
-    }
+    dto.setOwner(loginUser != null && loginUser.getLoginId().equals(dto.getLoginId()));
 
     return ResponseEntity.ok(dto);
   }

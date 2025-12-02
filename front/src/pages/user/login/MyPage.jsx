@@ -40,12 +40,12 @@ export default function MyPage() {
   const navigate = useNavigate();
 
   const goMain = () => navigate('/');
-  const goBoardList = () => navigate('/boardList');
-  const goFileBox = () => navigate('/fileList');
+  const goBoardList = () => navigate('/board/list');
+  const goFileBox = () => navigate('/file/list');
   const goMyPage = () => navigate('/mypage');
 
   const handleBoardClick = (id) => {
-    navigate(`/boardDetail/${id}`);
+    navigate(`/board/detail/${id}`);
   };
 
   return (
