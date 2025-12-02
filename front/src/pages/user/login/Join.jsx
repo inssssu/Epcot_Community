@@ -8,6 +8,7 @@ export default function FileList() {
 
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordCheck, setPasswordCheck] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
 
@@ -20,6 +21,11 @@ export default function FileList() {
 
     if (!loginId || !password || !name) {
       setErrorMsg('아이디, 비밀번호, 이름은 필수 입력 항목입니다.');
+      return;
+    }
+
+    if (password != passwordCheck) {
+      setErrorMsg('비밀번호가 일치하지 않습니다.');
       return;
     }
 
@@ -97,6 +103,20 @@ export default function FileList() {
               placeholder="비밀번호를 입력하세요."
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+
+          <div className="login-field">
+            <label htmlFor="joinPw" className="login-label">
+              비밀번호 확인
+            </label>
+            <input
+              id="passwordCheck"
+              type="password"
+              className="login-input"
+              placeholder="비밀번호를 입력하세요."
+              value={passwordCheck}
+              onChange={(e) => setPasswordCheck(e.target.value)}
             />
           </div>
 

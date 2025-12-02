@@ -9,6 +9,7 @@ import bitc.full502.back.service.AuthService;
 import bitc.full502.back.service.PostService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -73,8 +74,17 @@ public class PostApiController {
 
   // 상세 조회 & 조회수 증가
   @GetMapping("/detail/{postId}")
-  public ResponseEntity<PostDetailResponse> getPostDetail(@PathVariable Long postId) {
+  public ResponseEntity<PostDetailResponse> getPostDetail(@PathVariable Long postId, HttpSession session) {
+    LoginUser loginUser = (LoginUser) session.getAttribute(AuthService.SESSION_KEY);
+
     PostDetailResponse dto = postService.getPostDetailAndIncreaseViewCount(postId);
+
+    if (loginUser != null && loginUser.getLoginId().equals(dto.getLoginId())) {
+      dto.setOwner(true);
+    } else {
+      dto.setOwner(false);
+    }
+
     return ResponseEntity.ok(dto);
   }
 
@@ -129,6 +139,8 @@ public class PostApiController {
 
     return ResponseEntity.noContent().build();
   }
+
+
 }
 
 

@@ -118,6 +118,7 @@ public class PostService {
         ))
         .toList();
 
+
     return new PostDetailResponse(
         post.getId(),
         post.getTitle(),
@@ -128,7 +129,8 @@ public class PostService {
         post.getCommentCount(),
         post.getCreatedAt(),
         post.getUpdatedAt(),
-        fileDtos
+        fileDtos,
+        false
     );
   }
 

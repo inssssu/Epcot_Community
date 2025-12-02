@@ -100,6 +100,8 @@ export default function BoardDetail() {
     )
   };
 
+  const isOwner = post.owner === true;
+
   return (
     <div className='page'>
       <Banner />
@@ -165,22 +167,24 @@ export default function BoardDetail() {
               목록으로
             </button>
             
-            <div className='board-detail-actions-right'>
-              <button
-                type='button'
-                className='btn-outline small btn-edit'
-                onClick={handleEdit}
-              >
-                수정
-              </button>
-              <button
-                type='button'
-                className='btn-danger small'
-                onClick={handleDelete}
-              >  
-                삭제
-              </button>
-            </div>
+            {isOwner && (
+              <div className='board-detail-actions-right'>
+                <button
+                  type='button'
+                  className='btn-outline small btn-edit'
+                  onClick={handleEdit}
+                >
+                  수정
+                </button>
+                <button
+                  type='button'
+                  className='btn-danger small'
+                  onClick={handleDelete}
+                >  
+                  삭제
+                </button>
+              </div>
+            )}
           </div>
         </section>
 

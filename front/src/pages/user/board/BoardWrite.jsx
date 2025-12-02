@@ -80,7 +80,7 @@ export default function BoardWrite() {
           headers: { 'Comtent-Type': 'multipart/form-data'},
         });
         alert('게시글이 수정되었습니다');
-
+ 
       } else {
         // 신규 작성
         await api.post('/api/board/write', formData, {

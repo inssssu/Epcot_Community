@@ -105,7 +105,7 @@ export default function BoardList() {
     const fetchBoardList = async () => {
       try {
         setLoading(true);
-        setError(null);
+        setError(null);   
 
         const res = await api.get('/api/board');
 
