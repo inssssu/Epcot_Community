@@ -70,7 +70,9 @@ public class AuthService {
         user.getId(),
         user.getLoginId(),
         user.getName(),
-        user.getRole()
+        user.getRole(),
+        user.getPhone(),
+        user.getCreatedAt()
     );
 
     session.setAttribute(SESSION_KEY, loginUser);

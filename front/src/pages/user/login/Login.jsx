@@ -38,6 +38,8 @@ export default function Login() {
           loginId: res.data.loginId,
           name: res.data.name,
           role: res.data.role,
+          phone: res.data.phone,
+          createdAt: res.data.createdAt
         })
       );
 
@@ -108,9 +110,9 @@ export default function Login() {
 
           {/* 에러 메세지 */}
           {errorMsg && (
-            <p className="login-error-text">
+            <div style={{ color: '#e05b5b', fontSize: 12, marginTop: 6 }}>
               {errorMsg}
-            </p>
+            </div>
           )}
 
           <div className="login-actions">

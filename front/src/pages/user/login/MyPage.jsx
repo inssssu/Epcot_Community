@@ -2,39 +2,13 @@
 import { useNavigate } from 'react-router-dom';
 import Banner from '../../../components/Banner.jsx';
 import '../../../App.css';
+import api from '../../../api/client.js';
+import { useEffect, useState } from 'react';
 
-const dummyUser = {
-  name: '황인수',
-  position: '개발팀 · 사원',
-  email: 'insu.hwang@epcot.com',
-  phone: '010-1234-5678',
-  joinedAt: '2023-03-01',
-  postCount: 12,
-  commentCount: 34,
+function formatDate(value) {
+  if (!value) return '';
+  return value.toString().slice(0, 10);
 };
-
-const dummyMyBoards = [
-  {
-    id: 201,
-    title: '커뮤니티 UI 시안 공유',
-    createdAt: '2025-07-03',
-  },
-  {
-    id: 202,
-    title: '개발팀 7월 일정 안내',
-    createdAt: '2025-07-01',
-  },
-  {
-    id: 203,
-    title: '파일 업로드 기능 개선 제안',
-    createdAt: '2025-06-27',
-  },
-  {
-    id: 204,
-    title: '사내 커뮤니티 사용 가이드 초안',
-    createdAt: '2025-06-20',
-  },
-];
 
 export default function MyPage() {
   const navigate = useNavigate();
@@ -44,9 +18,55 @@ export default function MyPage() {
   const goFileBox = () => navigate('/file/list');
   const goMyPage = () => navigate('/mypage');
 
+  const [myPostList, setMyPostList] = useState([]);
+  const [currentUser, setCurrentUser] = useState('');
+  const [myComment, setMyComment] = useState([]);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
   const handleBoardClick = (id) => {
     navigate(`/board/detail/${id}`);
   };
+
+  useEffect(() => {
+    const userInfo = localStorage.getItem("currentUser");
+    if (!userInfo) {
+      setCurrentUser(null);
+      return;
+    }
+
+    try {
+      const user = JSON.parse(userInfo);
+      setCurrentUser(user);
+      console.log("currentUser : ", user);
+    } catch (e) {
+      console.error("currentUser 파싱 실패 : ", e);
+      setCurrentUser(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    const fetchMyPostList = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await api.get('/api/mypage/posts');
+
+        const data = res.data || {};
+        setMyPostList(data.myPostList || []);
+        console.log(res.data);
+      } catch (e) {
+        console.error('게시글 목록 조회 실패 : ', e);
+        setError('게시글 목록 조회 중 오류가 발생했습니다');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchMyPostList();
+  }, []);
 
   return (
     <div className="page">
@@ -59,35 +79,45 @@ export default function MyPage() {
           <div className="mypage-profile-header">
             <div className="mypage-avatar-big" />
             <div>
-              <div className="mypage-name">{dummyUser.name}</div>
-              <div className="mypage-position">{dummyUser.position}</div>
+              <div className="mypage-name">
+                {currentUser ? currentUser.name : '로그인이 필요합니다'}
+              </div>
+              <div className="mypage-position">
+                {currentUser ? (currentUser.role || '사원') : ''}
+              </div>
             </div>
           </div>
 
           <div className="mypage-profile-body">
-            <div className="mypage-info-row">
+            {/* <div className="mypage-info-row">
               <span className="mypage-info-label">이메일</span>
-              <span className="mypage-info-value">{dummyUser.email}</span>
-            </div>
+              <span className="mypage-info-value"></span>
+            </div> */}
             <div className="mypage-info-row">
               <span className="mypage-info-label">연락처</span>
-              <span className="mypage-info-value">{dummyUser.phone}</span>
+              <span className="mypage-info-value">
+                {currentUser ? currentUser.phone : ''}
+              </span>
             </div>
             <div className="mypage-info-row">
               <span className="mypage-info-label">입사일</span>
-              <span className="mypage-info-value">{dummyUser.joinedAt}</span>
+              <span className="mypage-info-value">
+                {currentUser ? currentUser.createdAt : ''}
+              </span>
             </div>
           </div>
 
           <div className="mypage-stat-row">
             <div className="mypage-stat-item">
               <span className="mypage-stat-label">작성한 게시글</span>
-              <span className="mypage-stat-value">{dummyUser.postCount}</span>
+              <span className="mypage-stat-value">
+                {myPostList.length}
+              </span>
             </div>
             <div className="mypage-stat-item">
               <span className="mypage-stat-label">작성한 댓글</span>
               <span className="mypage-stat-value">
-                {dummyUser.commentCount}
+                0
               </span>
             </div>
           </div>
@@ -104,30 +134,37 @@ export default function MyPage() {
             <button
               className="bottom-card-link mypage-board-more"
               type="button"
-              onClick={goBoardList}
+              onClick={() => goBoardList()}
             >
               전체 보기
             </button>
           </div>
-
-          <ul className="mypage-board-list">
-            {dummyMyBoards.length === 0 ? (
-              <li className="mypage-board-empty">
-                작성한 게시글이 없습니다.
-              </li>
-            ) : (
-              dummyMyBoards.map((b) => (
-                <li
-                  key={b.id}
-                  className="mypage-board-item"
-                  onClick={() => handleBoardClick(b.id)}
-                >
-                  <div className="mypage-board-item-title">{b.title}</div>
-                  <div className="mypage-board-item-meta">{b.createdAt}</div>
+          {loading ? (
+            <div className='mypage-board-empty'>게시글을 불러오는 중입니다.</div>
+          ) : error ? (
+            <div className='mypage-board-empty'>{error}</div>
+          ) : (
+            <ul className='mypage-board-list'>
+              {myPostList.length === 0 ? (
+                <li className='mypage-board-empty'>
+                  작성한 게시글이 없습니다.
                 </li>
-              ))
-            )}
-          </ul>
+              ) : (
+                myPostList.map((b) => (
+                  <li
+                    key={b.id}
+                    className='mypage-board-item'
+                    onClick={() => handleBoardClick(b.id)}
+                  >
+                    <div className='mypage-board-item-title'>{b.title}</div>
+                    <div className='mypage-board-item-meta'>
+                      {formatDate(b.createdAt)}
+                    </div>
+                  </li>
+                ))
+              )}
+            </ul>
+          )}
         </section>
       </main>
     </div>

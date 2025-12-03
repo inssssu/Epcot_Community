@@ -228,6 +228,13 @@ public class PostService {
     }
 
   }
+
+  // 마이페이지 내 게시글 조회
+  @Transactional(readOnly = true)
+  public List<PostSummaryResponse> getMyPostList(Long userId) {
+    return postRepository.findMyPostSummaries(userId);
+  }
+
 }
 
 

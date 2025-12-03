@@ -7,16 +7,21 @@ import { useNavigate } from 'react-router-dom';
 
 function Dashboard() {
   const navigate = useNavigate();
-
-  const [currentUser, setCurrentUser] = useState(null);
-  
   const goBoardWrite = () => navigate('/board/write');
   const goFileList = () => navigate('/file/list');
   const goBoardList = () => navigate('/board/list');
 
+  const [currentUser, setCurrentUser] = useState(null);
+  const [myPostCount, setMyPostCount] = useState('');
+  const [myPostFileCount, setMyPostFileCount] = useState('');
+  const [newNotice, setNewNotice] = useState('');
+  
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
   useEffect(() => {
     const stored = localStorage.getItem("currentUser");
-    if(!stored) {
+    if (!stored) {
       setCurrentUser(null);
       return;
     }
@@ -24,11 +29,33 @@ function Dashboard() {
     try {
       const user = JSON.parse(stored);
       setCurrentUser(user); 
-      
+      console.log("user : ", user)
     } catch (e) {
       console.error("currentUser 파싱 실패 : ", e);
       setCurrentUser(null);
     }
+  }, []);
+
+  useEffect(() => {
+    const fetchUserCard = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const res = await api.get('/api/mypage/posts');
+        const data = res.data || {};
+        setMyPostCount(data.myPostCount);
+        setMyPostFileCount(data.myPostFileCount);
+      } catch (e) {
+        console.error('정보 조회 오류 : ', e);
+        setError("사용자 정보를 가져오는 중 오류가 발생했습니다");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserCard();
+
   }, []);
 
   return (
@@ -53,9 +80,9 @@ function Dashboard() {
           </div>
 
           <div className="main-issue-actions">
-            <button className="btn-primary" onClick={goBoardWrite}>새 공지 작성</button>
+            <button className="btn-primary" onClick={goBoardList}>게시판</button>
+            <button className="btn-outline" onClick={goBoardWrite}>새 공지 작성</button>
             <button className="btn-outline" onClick={goFileList}>파일 업로드</button>
-            <button className="btn-outline" onClick={goBoardList}>게시판</button>
           </div>
         </section>
 
@@ -70,7 +97,7 @@ function Dashboard() {
             </div>
           </div>
 
-          <UserStat title="이번 주 작성 공지" count="3"/>
+          <UserStat title="이번 주 작성 공지" count={myPostCount}/>
           <UserStat title="업로드한 파일" count="5"/>
           <UserStat title="읽지 않은 공지" count="2"/>
 
@@ -81,11 +108,12 @@ function Dashboard() {
 
         {/* center contents card */}
         <section className="quick-grid">
+          
           <QuickCard 
-            icon="📁"
-            title="파일 업로드"
-            desc="회의 자료, 양식, 보고서를 한 번에 업로드합니다"
-            to="/file/list"
+            icon="💬"
+            title="부서 게시판"
+            desc="팀별 이슈 공유, 회의 안걸을 게시판에 남겨보세요"
+            to="/board/list"
           />
           <QuickCard 
             icon="📝"
@@ -94,10 +122,10 @@ function Dashboard() {
             to="/board/write"
           />
           <QuickCard 
-            icon="💬"
-            title="부서 게시판"
-            desc="팀별 이슈 공유, 회의 안걸을 게시판에 남겨보세요"
-            to="/board/list"
+            icon="📁"
+            title="파일 업로드"
+            desc="회의 자료, 양식, 보고서를 한 번에 업로드합니다"
+            to="/file/list"
           />
           <QuickCard 
             icon="🔍"
@@ -112,7 +140,7 @@ function Dashboard() {
           {/* notice list */}
           <article className="card">
             <div className="bottom-card-header">
-              <h2 className="bottom-card-title">최근 공지사항</h2>
+              <h2 className="bottom-card-title">최근 게시글</h2>
               <span className="bottom-card-link" onClick={goBoardList}>전체 보기</span>
             </div>
           </article>

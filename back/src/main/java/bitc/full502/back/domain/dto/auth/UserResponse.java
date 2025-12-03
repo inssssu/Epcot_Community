@@ -5,6 +5,7 @@ import bitc.full502.back.domain.entity.UserRole;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -16,8 +17,8 @@ public class UserResponse {
   private String name;
   private String phone;
   private UserRole role;
-  private LocalDateTime createdAt;
-  private LocalDateTime lastLoginAt;
+  private LocalDate createdAt;
+
 
   public static UserResponse from(UserEntity user) {
     return UserResponse.builder()
@@ -26,7 +27,7 @@ public class UserResponse {
         .name(user.getName())
         .phone(user.getPhone())
         .role(user.getRole())
-        .createdAt(user.getCreatedAt())
+        .createdAt(LocalDate.from(user.getCreatedAt()))
         .build();
   }
 }

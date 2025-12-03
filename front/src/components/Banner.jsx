@@ -86,6 +86,7 @@ function Header({ currentUser: propUser}) {
           {/* 로그인된 경우만 마이페이지와 유저 하이라이트 */}
           {currentUser && (
             <button
+              currentUser={currentUser}
               className={`banner-nav ${isMyPage ? "active" : ""}`}
               onClick={goMyPage}
             >
