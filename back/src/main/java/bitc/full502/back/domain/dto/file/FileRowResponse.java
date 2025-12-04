@@ -16,4 +16,5 @@ public class FileRowResponse {
   private String loginId;
   private LocalDateTime createdAt;
   private List<PostFileItemResponse> files;
+//  private int downloadCount;
 }

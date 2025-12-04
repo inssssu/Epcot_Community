@@ -11,6 +11,8 @@ import bitc.full502.back.domain.repository.PostFileRepository;
 import bitc.full502.back.domain.repository.PostRepository;
 import bitc.full502.back.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -235,6 +237,24 @@ public class PostService {
     return postRepository.findMyPostSummaries(userId);
   }
 
+  // 최신 게시글 5개
+//  @Transactional(readOnly = true)
+//  public List<PostSummaryResponse> getRecentPostListTop5() {
+//    List<PostEntity> posts = postRepository.findTop5ByIsDeletedFalseOrderByCreatedAtDesc();
+//
+//    return posts.stream()
+//        .map(p -> {
+//          UserEntity user = p.getUser();
+//          return new PostSummaryResponse(
+//              p.getId(),
+//              p.getTitle(),
+//              user != null ? user.getName() : null,
+//              p.getCreatedAt(),
+//              p.getViewCount()
+//          );
+//        })
+//        .toList();
+//  }
 }
 
 

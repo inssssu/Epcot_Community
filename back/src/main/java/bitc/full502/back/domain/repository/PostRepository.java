@@ -4,6 +4,7 @@ import bitc.full502.back.domain.dto.post.PostListResponse;
 import bitc.full502.back.domain.dto.post.PostSummaryResponse;
 import bitc.full502.back.domain.entity.PostEntity;
 import bitc.full502.back.domain.entity.UserEntity;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,5 +44,5 @@ public interface PostRepository extends JpaRepository<PostEntity, Long> {
 
   Iterable<Long> id(Long id);
 
-
+  List<PostEntity> findTop5ByIsDeletedFalseOrderByCreatedAtDesc();
 }

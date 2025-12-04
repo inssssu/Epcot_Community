@@ -107,7 +107,7 @@ export default function BoardList() {
         setLoading(true);
         setError(null);   
 
-        const res = await api.get('/api/board');
+        const res = await api.get('/api/board/list');
 
         const data = res.data || {};
         setNotices(data.notices || []);

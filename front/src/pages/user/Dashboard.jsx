@@ -1,9 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import '../../App.css';
 import Banner from '../../components/Banner.jsx';
 import QuickCard from '../../components/QuickCard.jsx';
 import UserStat from '../../components/UserStat.jsx';
 import { useNavigate } from 'react-router-dom';
+import api from '../../api/client.js';
+import axios from 'axios';
+
+const POST_PAGE_SIZE = 10;
+
+function formatDate(value) {
+  if (!value) return '';
+  return value.toString().slice(0, 10);
+}
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -12,15 +21,55 @@ function Dashboard() {
   const goBoardList = () => navigate('/board/list');
 
   const [currentUser, setCurrentUser] = useState(null);
-  const [myPostCount, setMyPostCount] = useState('');
-  const [myPostFileCount, setMyPostFileCount] = useState('');
-  const [newNotice, setNewNotice] = useState('');
+  const [posts, setPosts] = useState([]);
+  const [files, setFiles] = useState([]);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const goPostDetail = (postId) => {
+    console.log("postId : ", `/board/detail/${postId}`)
+    navigate(`/board/detail/${postId}`);
+  };
+
+  const goFileDownload = (postId) => {
+    navigate(`/board/detail/${postId}`);
+  };
+
+  const getThisWeekPostCount = (posts, user) => {
+    if (!user) 0;
+
+    const now = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(now.getDate() - 7);
+
+    return posts.filter((post) => {
+      if (post.author !== user?.name) return false;
+
+      const created = new Date(post.createdAt);
+      return created >= sevenDaysAgo && created <= now;
+    }).length;
+  };
+
+  const thisWeekPostCount = useMemo(
+    () => getThisWeekPostCount(posts, currentUser),
+    [posts, currentUser]
+  );
+
   useEffect(() => {
     const stored = localStorage.getItem("currentUser");
+    const fetchRecent = async () => {
+      const res = await api.get('/api/recent/post');
+      const resFile = await api.get('/api/recent/file');
+
+      console.log("res.data.posts : ", res.data.posts);
+      console.log("resFile.data.fileList : ", resFile.data.fileList);
+
+      setPosts(res.data.posts || []);
+      setFiles(resFile.data.fileList || []);
+    }
+    fetchRecent();
+
     if (!stored) {
       setCurrentUser(null);
       return;
@@ -34,29 +83,38 @@ function Dashboard() {
       console.error("currentUser 파싱 실패 : ", e);
       setCurrentUser(null);
     }
-  }, []);
-
-  useEffect(() => {
-    const fetchUserCard = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const res = await api.get('/api/mypage/posts');
-        const data = res.data || {};
-        setMyPostCount(data.myPostCount);
-        setMyPostFileCount(data.myPostFileCount);
-      } catch (e) {
-        console.error('정보 조회 오류 : ', e);
-        setError("사용자 정보를 가져오는 중 오류가 발생했습니다");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserCard();
 
   }, []);
+
+  // useEffect(() => {
+  //   const fetchUserCard = async () => {
+  //     try {
+  //       setLoading(true);
+  //       setError(null);
+
+  //       const res = await api.get('/api/fff');
+  //       const data = res.data || {};
+  //       setMyPostCount(data.myPostCount);
+  //       setMyPostFileCount(data.myPostFileCount);
+  //     } catch (e) {
+  //       console.error('정보 조회 오류 : ', e);
+  //       setError("사용자 정보를 가져오는 중 오류가 발생했습니다");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchUserCard();
+  // }, []);
+
+  // useEffect(() => {
+  //   const fetchRecent = async () => {
+  //     const res = await api.get('/api/recent/post');
+  //     setPosts(res.data || []);
+  //   };
+
+  //   fetchRecent();
+  // })
 
   return (
     <div className="page">
@@ -97,9 +155,9 @@ function Dashboard() {
             </div>
           </div>
 
-          <UserStat title="이번 주 작성 공지" count={myPostCount}/>
-          <UserStat title="업로드한 파일" count="5"/>
-          <UserStat title="읽지 않은 공지" count="2"/>
+          <UserStat title="이번 주 작성 게시글" count={thisWeekPostCount}/>
+          <UserStat title="업로드한 파일" count="0"/>
+          <UserStat title="읽지 않은 공지" count="0"/>
 
           <p className="user-footer-text">
             오늘 처리해야 할 공지와 파일 업로드가 있다면 아래 빠른 메뉴에서 바로 진행해 주세요.
@@ -143,6 +201,33 @@ function Dashboard() {
               <h2 className="bottom-card-title">최근 게시글</h2>
               <span className="bottom-card-link" onClick={goBoardList}>전체 보기</span>
             </div>
+
+            <table className='board-table'>
+              <thead>
+                <tr>
+                  <th style={{ width: '65%' }}>제목</th>
+                  <th style={{ width: '15%', textAlign: 'center' }}>작성자</th>
+                  <th style={{ wodth: '20%', textAlign: 'center' }}>작성일</th>
+                </tr>
+              </thead>
+              <tbody>
+                {posts.slice(0, 5).map((post) => {
+                  return (
+                    <tr
+                      key={post.id}
+                      className='board-row-clickable'
+                      onClick={() => goPostDetail(post.id)}
+                    >
+                      <th className='board-title-cell'>
+                        <span className='board-title-text'>{post.title}</span>
+                      </th>
+                      <th>{post.author}</th>
+                      <th>{formatDate(post.createdAt)}</th>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </article>
 
           {/* files list */}
@@ -151,6 +236,14 @@ function Dashboard() {
               <h2 className="bottom-card-title">최근 업로드 파일</h2>
               <span className="bottom-card-link" onClick={goFileList}>파일함 이동</span>
             </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+            </table>
           </aside>
         </section>
       </div>

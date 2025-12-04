@@ -31,7 +31,7 @@ public class PostApiController {
   private final PostService postService;
 
   // 게시글 목록 조회
-  @GetMapping
+  @GetMapping("/list")
   public ResponseEntity<PostListResponse> getPostList() {
     PostListResponse result = postService.getPostList();
     return ResponseEntity.ok(result);
