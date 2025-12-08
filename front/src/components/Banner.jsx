@@ -11,13 +11,13 @@ function Header({ currentUser: propUser}) {
   const goMain = () => navigate('/');
   const goBoardList = () => navigate('/board/list');
   const goFileList = () => navigate('/file/list');
-  const goMyPage = () => navigate('/myPage');
+  const goMyPage = () => navigate('/mypage');
   const goLogin = () => navigate('/login');
   
   const isMain = location.pathname === '/';
   const isBoard = location.pathname.startsWith('/board');
   const isFile = location.pathname.startsWith('/file');
-  const isMyPage = location.pathname.startsWith('/myPage');
+  const isMyPage = location.pathname.startsWith('/mypage');
 
   const handleLogout = async () => {
     try {

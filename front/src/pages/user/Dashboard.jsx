@@ -23,7 +23,8 @@ function Dashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [posts, setPosts] = useState([]);
   const [files, setFiles] = useState([]);
-  
+  const [fileList, setFileList] = useState([]);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -37,7 +38,7 @@ function Dashboard() {
   };
 
   const getThisWeekPostCount = (posts, user) => {
-    if (!user) 0;
+    if (!user) return 0;
 
     const now = new Date();
     const sevenDaysAgo = new Date();
@@ -56,6 +57,33 @@ function Dashboard() {
     [posts, currentUser]
   );
 
+  const getThisWeekUploadedFileCount = (fileRows, user) => {
+    if (!user) return 0;
+
+    const now = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(now.getDate() - 7);
+
+    const filtered = fileRows.filter((fileItem) => {
+      if (fileItem.author !== user?.name) return false;
+
+      const created = new Date(fileItem.createdAt);
+      return created >= sevenDaysAgo && created <= now;
+    });
+
+    const totalFiles = filtered.reduce((sum, item) => {
+      const count = item.files ? item.files.length : 0;
+      return sum + count;
+    }, 0);
+
+    return totalFiles;
+  }
+
+  const thisWeekUploadedFileCount = useMemo(
+    () => getThisWeekUploadedFileCount(files, currentUser),
+    [files, currentUser]
+  );
+
   useEffect(() => {
     const stored = localStorage.getItem("currentUser");
     const fetchRecent = async () => {
@@ -65,6 +93,10 @@ function Dashboard() {
       console.log("res.data.posts : ", res.data.posts);
       console.log("resFile.data.fileList : ", resFile.data.fileList);
 
+      let fileNames = resFile.data.fileList;
+      fileNames.map((f) => {
+        console.log(f.files);
+      })
       setPosts(res.data.posts || []);
       setFiles(resFile.data.fileList || []);
     }
@@ -77,7 +109,7 @@ function Dashboard() {
 
     try {
       const user = JSON.parse(stored);
-      setCurrentUser(user); 
+      setCurrentUser(user);
       console.log("user : ", user)
     } catch (e) {
       console.error("currentUser 파싱 실패 : ", e);
@@ -119,7 +151,7 @@ function Dashboard() {
   return (
     <div className="page">
       {/* 상단 배너 */}
-      <Banner currentUser={currentUser}/>
+      <Banner currentUser={currentUser} />
 
       {/* 메인 레이아웃 */}
       <div className="main-layout">
@@ -155,9 +187,9 @@ function Dashboard() {
             </div>
           </div>
 
-          <UserStat title="이번 주 작성 게시글" count={thisWeekPostCount}/>
-          <UserStat title="업로드한 파일" count="0"/>
-          <UserStat title="읽지 않은 공지" count="0"/>
+          <UserStat title="이번 주 작성 게시글" count={thisWeekPostCount} />
+          <UserStat title="업로드한 파일" count={thisWeekUploadedFileCount} />
+          <UserStat title="읽지 않은 공지" count="0" />
 
           <p className="user-footer-text">
             오늘 처리해야 할 공지와 파일 업로드가 있다면 아래 빠른 메뉴에서 바로 진행해 주세요.
@@ -166,26 +198,26 @@ function Dashboard() {
 
         {/* center contents card */}
         <section className="quick-grid">
-          
-          <QuickCard 
+
+          <QuickCard
             icon="💬"
             title="부서 게시판"
             desc="팀별 이슈 공유, 회의 안걸을 게시판에 남겨보세요"
             to="/board/list"
           />
-          <QuickCard 
+          <QuickCard
             icon="📝"
             title="공지글 작성"
             desc="전사/부서 공지, 업무 안내, 일정 변경 내용을 등록합니다"
             to="/board/write"
           />
-          <QuickCard 
+          <QuickCard
             icon="📁"
             title="파일 업로드"
             desc="회의 자료, 양식, 보고서를 한 번에 업로드합니다"
             to="/file/list"
           />
-          <QuickCard 
+          <QuickCard
             icon="🔍"
             title="문서/공지 검색"
             desc="제목, 작성자, 태그로 과거 공지와 파일을 빠르게 검색합니다"
@@ -218,11 +250,11 @@ function Dashboard() {
                       className='board-row-clickable'
                       onClick={() => goPostDetail(post.id)}
                     >
-                      <th className='board-title-cell'>
+                      <td className='board-title-cell'>
                         <span className='board-title-text'>{post.title}</span>
-                      </th>
-                      <th>{post.author}</th>
-                      <th>{formatDate(post.createdAt)}</th>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>{post.author}</td>
+                      <td style={{ textAlign: 'center' }}>{formatDate(post.createdAt)}</td>
                     </tr>
                   )
                 })}
@@ -237,12 +269,46 @@ function Dashboard() {
               <span className="bottom-card-link" onClick={goFileList}>파일함 이동</span>
             </div>
 
-            <table>
+            <table className='board-table'>
               <thead>
                 <tr>
-                  <th></th>
+                  <th style={{ width: '65%' }}>파일명</th>
+                  <th style={{ width: '15%', textAlign: 'center' }}>작성자</th>
+                  <th style={{ wodth: '20%', textAlign: 'center' }}>작성일</th>
                 </tr>
               </thead>
+              <tbody>
+                {files.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className='board-empty'>
+                      업로드된 파일이 없습니다
+                    </td>
+                  </tr>
+                ) : (
+                  files.slice(0, 5).map((fileItem) => (
+                    <tr
+                      key={fileItem.fileId}
+                      className='board-row-clickable'
+                      onClick={() => goFileDownload(fileItem.postId)}
+                    >
+                      <td >
+                        {fileItem.files.map((f) => (
+                          <a
+                            key={f.fileId}
+                            className='file-download-link'
+                            href={`http://localhost:8080/api/file/list/${f.fileId}`}
+                          >
+                            {f.fileName}
+                            <br />
+                          </a>
+                        ))}
+                      </td>
+                      <td>{fileItem.author}</td>
+                      <td>{formatDate(fileItem.createdAt)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
             </table>
           </aside>
         </section>

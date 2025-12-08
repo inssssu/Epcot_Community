@@ -21,7 +21,7 @@ function App() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/join" element={<Join />} />
-      <Route path="/myPage" element={<MyPage />} />
+      <Route path="/mypage" element={<MyPage />} />
     </Routes>
   );
 }

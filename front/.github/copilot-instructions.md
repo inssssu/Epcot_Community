@@ -5,7 +5,7 @@ This is a small Vite + React frontend app. The goal of these instructions is to 
 1. Project snapshot
 - Build system: Vite (`vite`) with `@vitejs/plugin-react` (see `vite.config.js`).
 - Entry: `src/main.jsx` renders `<App />` inside `BrowserRouter`.
-- Routing: routes are declared in `src/App.jsx` (e.g. `/board/list`, `/file/list`, `/login`, `/myPage`).
+- Routing: routes are declared in `src/App.jsx` (e.g. `/board/list`, `/file/list`, `/login`, `/mypage`).
 - API client: `src/api/client.js` — axios instance with `baseURL: 'http://localhost:8080'` and `withCredentials: true`.
 
 2. Important scripts (run from repo root)
