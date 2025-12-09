@@ -8,6 +8,7 @@ import BoardWrite from './pages/user/board/BoardWrite';
 import Login from './pages/user/login/Login';
 import Join from './pages/user/login/Join';
 import MyPage from './pages/user/login/MyPage';
+import Search from './pages/user/search/Search';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
       <Route path="/board/detail/:postId" element={<BoardDetail />} />
       <Route path="/board/write" element={<BoardWrite />} />
       <Route path="/board/edit/:postId" element={<BoardWrite />} />
+      <Route path="/search" element={<Search />} />
 
       <Route path="/login" element={<Login />} />
       <Route path="/join" element={<Join />} />

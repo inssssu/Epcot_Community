@@ -188,7 +188,7 @@ function Dashboard() {
           </div>
 
           <UserStat title="이번 주 작성 게시글" count={thisWeekPostCount} />
-          <UserStat title="업로드한 파일" count={thisWeekUploadedFileCount} />
+          <UserStat title="이번 주 업로드한 파일" count={thisWeekUploadedFileCount} />
           <UserStat title="읽지 않은 공지" count="0" />
 
           <p className="user-footer-text">
