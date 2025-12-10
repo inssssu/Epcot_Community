@@ -41,9 +41,14 @@ public class PostFileApiController {
       HttpSession session
   ) throws Exception {
 
-    FileService.DownloadResult result = fileService.getFileForDownload(fileId);
+    LoginUser loginUser = (LoginUser) session.getAttribute(AuthService.SESSION_KEY);
+    if (loginUser == null) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다");
+    }
 
+    FileService.DownloadResult result = fileService.getFileForDownload(fileId);
     String encodedName = UriUtils.encode(Objects.requireNonNull(result.getResource().getFilename()),  StandardCharsets.UTF_8);
+
 
     return ResponseEntity.ok()
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + encodedName + "\"")

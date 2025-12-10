@@ -1517,3 +1517,137 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.mypage-profile-card {
+  padding: 32px 40px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.mypage-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.mypage-avatar-big {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  box-shadow: 0 15px 30px rgba(79, 70, 229, 0.35);
+}
+
+.mypage-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mypage-position {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* 본문 라인 구분 */
+.mypage-profile-body {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #eef2ff;
+}
+
+/* 라벨 + 값/입력 */
+.mypage-info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 16px;
+}
+
+.mypage-info-label {
+  width: 90px;
+  font-size: 14px;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.mypage-info-value {
+  font-size: 14px;
+  color: #111827;
+}
+
+/* 입력창 공통 */
+.mypage-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  font-size: 14px;
+  color: #111827;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mypage-input::placeholder {
+  color: #9ca3af;
+}
+
+.mypage-input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.25);
+}
+
+/* 수정 불가 필드 */
+.mypage-input[disabled] {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* 하단 통계 카드 */
+.mypage-stat-row {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mypage-stat-item {
+  border-radius: 16px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mypage-stat-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.mypage-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+/* 프로필 하단 버튼 영역 */
+.mypage-profile-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

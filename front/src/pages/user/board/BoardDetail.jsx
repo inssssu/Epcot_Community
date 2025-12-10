@@ -148,7 +148,7 @@ export default function BoardDetail() {
                       {file.fileSize != null && (
                         <span className='file-size'>
                           {''}({formatFileSize(file.fileSize)})
-                        </span>
+                        </span> 
                       )}
                     </a>
                     {/* {file.downloadCount != null && (

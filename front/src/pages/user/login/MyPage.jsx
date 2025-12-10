@@ -22,6 +22,15 @@ export default function MyPage() {
   const [currentUser, setCurrentUser] = useState('');
   const [myComment, setMyComment] = useState([]);
 
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState({
+    loginId: '',
+    name: '',
+    phone: '',
+    password: '',
+    passwordCheck: '',
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -40,6 +49,15 @@ export default function MyPage() {
       const user = JSON.parse(userInfo);
       setCurrentUser(user);
       console.log("currentUser : ", user);
+
+      setForm((prev) => ({
+        ...prev,
+        loginId: user.loginId,
+        name: user.name,
+        phone: user.phone || '',
+        password: '',
+        passwordCheck: '',
+      }))
     } catch (e) {
       console.error("currentUser 파싱 실패 : ", e);
       setCurrentUser(null);
@@ -68,6 +86,57 @@ export default function MyPage() {
     fetchMyPostList();
   }, []);
 
+  const handleCancelEdit = () => {
+    if (!currentUser) return;
+
+    setForm({
+      loginId: currentUser.loginId,
+      name: currentUser.name,
+      phone: currentUser.phone || '',
+      password: '',
+      passwordCheck: '',
+    });
+
+    setEditMode(false);
+  };
+
+  const handleSaveEdit = async () => {
+    if (form.password !== form.passwordCheck) {
+      alert('비밀번호를 확인해 주세요');
+      return;
+    }
+
+    try {
+      const notChange = {
+        password: form.password || null,
+        phone: form.phone,
+      };
+
+      const res = await api.put('/api/mypage/profile', notChange);
+
+      const updated = res.data || {};
+      const newUser = {
+        ...(currentUser || {}),
+        phone: updated.phone ?? notChange.phone,
+      };
+
+      setCurrentUser(newUser);
+      localStorage.setItem('currentUser', JSON.stringify(newUser));
+
+      alert('프로필이 수정되었습니다');
+      setEditMode(false);
+      setForm((prev) => ({
+        ...prev,
+        password: '',
+        passwordCheck: '',
+      }));
+    } catch (e) {
+      console.error('프로필 수정 실패 : ', e);
+      alert('프로필 수정 중 오류가 발생했습니다');
+    }
+  }
+
+
   return (
     <div className="page">
       {/* 상단 배너 */}
@@ -89,22 +158,101 @@ export default function MyPage() {
           </div>
 
           <div className="mypage-profile-body">
-            {/* <div className="mypage-info-row">
-              <span className="mypage-info-label">이메일</span>
-              <span className="mypage-info-value"></span>
-            </div> */}
-            <div className="mypage-info-row">
-              <span className="mypage-info-label">연락처</span>
-              <span className="mypage-info-value">
-                {currentUser ? currentUser.phone : ''}
-              </span>
-            </div>
-            <div className="mypage-info-row">
-              <span className="mypage-info-label">입사일</span>
-              <span className="mypage-info-value">
-                {currentUser ? currentUser.createdAt : ''}
-              </span>
-            </div>
+            {
+              editMode ? (
+                <>
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>아이디</span>
+                    <input
+                      type="text"
+                      className='mypage-input'
+                      value={form.loginId}
+                      disabled
+                    />
+                  </div>
+
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>새 비밀번호</span>
+                    <input
+                      type="password"
+                      className='mypage-input'
+                      value={form.password}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          password: e.target.value,
+                        }))
+                      }
+                      placeholder='변경하지 않으려면 비워두세요'
+                    />
+                  </div>
+
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>비밀번호 확인</span>
+                    <input
+                      type="password"
+                      className='mypage-input'
+                      value={form.passwordCheck}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          passwordCheck: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>연락처</span>
+                    <input
+                      type="text"
+                      className='mypage-input'
+                      value={form.phone}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          phone: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div className='mypage-info-row'>
+                    <span className='muypage-info-label'>입사일</span>
+                    <span className='mypage-info-value'>
+                      {currentUser ? currentUser.createdAt : ''}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>아이디</span>
+                    <span className='mypage-info-value'>
+                      {currentUser ? currentUser.loginId : ''}
+                    </span>
+                  </div>
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>이름</span>
+                    <span className='mypage-info-value'>
+                      {currentUser ? currentUser.name : ''}
+                    </span>
+                  </div>
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>연락처</span>
+                    <span className='mypage-info-value'>
+                      {currentUser ? currentUser.phone : ''}
+                    </span>
+                  </div>
+                  <div className='mypage-info-row'>
+                    <span className='mypage-info-label'>입사일</span>
+                    <span className='mypage-info-value'>
+                      {currentUser ? formatDate(currentUser.createdAt) : ''}
+                    </span>
+                  </div>
+                </>
+              )
+            }
           </div>
 
           <div className="mypage-stat-row">
@@ -123,7 +271,32 @@ export default function MyPage() {
           </div>
 
           <div className="mypage-profile-footer">
-            <button className="btn-outline small">프로필 수정</button>
+            {editMode ? (
+              <>
+                <button
+                  className='btn-outline small'
+                  type='button'
+                  onClick={handleCancelEdit}
+                >
+                  취소
+                </button>
+                <button 
+                  className='btn-primary small'
+                  type='button'
+                  onClick={handleSaveEdit}
+                >
+                  저장
+                </button>
+              </>
+            ) : (
+              <button 
+                className='btn-outline small'
+                type='button'
+                onClick={() => setEditMode(true)}
+              >
+                프로필 수정
+              </button>
+            )}
           </div>
         </section>
 

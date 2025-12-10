@@ -1,10 +1,7 @@
 package bitc.full502.back.service;
 
 import bitc.full502.back.config.PasswordEncoderUtil;
-import bitc.full502.back.domain.dto.auth.JoinRequest;
-import bitc.full502.back.domain.dto.auth.LoginRequest;
-import bitc.full502.back.domain.dto.auth.LoginUser;
-import bitc.full502.back.domain.dto.auth.UserResponse;
+import bitc.full502.back.domain.dto.auth.*;
 import bitc.full502.back.domain.entity.UserEntity;
 import bitc.full502.back.domain.entity.UserRole;
 import bitc.full502.back.domain.repository.LoginHistoryRepository;
@@ -14,6 +11,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -108,6 +106,23 @@ public class AuthService {
 
 //    String loginId
     return null;
+  }
+
+  @Transactional
+  public UserResponse updateMyInfo(Long userId, MyInfoUpdateRequest request) {
+
+    UserEntity user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다"));
+
+    if (request.getPassword() != null && !request.getPassword().isBlank()) {
+      String hashed = passwordEncoder.encode(request.getPassword());
+      user.setPasswordHash(hashed);
+    }
+
+    if (request.getPhone() != null && !request.getPhone().isBlank()) {
+      user.setPhone(request.getPhone());
+    }
+
+    return UserResponse.from(user);
   }
 }
 

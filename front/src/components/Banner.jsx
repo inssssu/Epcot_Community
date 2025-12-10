@@ -11,12 +11,14 @@ function Header({ currentUser: propUser}) {
   const goMain = () => navigate('/');
   const goBoardList = () => navigate('/board/list');
   const goFileList = () => navigate('/file/list');
+  const goSearch = () => navigate('/search')
   const goMyPage = () => navigate('/mypage');
   const goLogin = () => navigate('/login');
   
   const isMain = location.pathname === '/';
   const isBoard = location.pathname.startsWith('/board');
   const isFile = location.pathname.startsWith('/file');
+  const isSearch = location.pathname.startsWith('/search');
   const isMyPage = location.pathname.startsWith('/mypage');
 
   const handleLogout = async () => {
@@ -81,6 +83,12 @@ function Header({ currentUser: propUser}) {
             className={`banner-nav ${isFile ? "active" : ""}`}
             onClick={goFileList}>
             파일함
+          </button>
+          <button
+            className={`banner-nav ${isSearch ? "active" : ""}`}
+            onClick={goSearch}
+          >
+            검색
           </button>
 
           {/* 로그인된 경우만 마이페이지와 유저 하이라이트 */}

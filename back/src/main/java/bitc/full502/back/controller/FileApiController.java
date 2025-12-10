@@ -78,7 +78,7 @@ public class FileApiController {
     } catch (Exception ignored) { }
 
     return ResponseEntity.ok()
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + encodedName + "\"")
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; fileName=\"" + encodedName + "\"")
         .header(HttpHeaders.CONTENT_TYPE, contentType)
         .body(resource);
   }
